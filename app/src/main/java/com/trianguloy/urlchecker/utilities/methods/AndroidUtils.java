@@ -232,7 +232,17 @@ public interface AndroidUtils {
                     + "(?::\\d{1,5})?" // optional port
                     + "(?:[/?#]\\S*)?"; // optional path, query and fragment
 
-    Pattern EVERY_URL_PATTERN = Pattern.compile("(" + IP_LITERAL_URL_RAW_PATTERN + ")|(" + Patterns.WEB_URL.pattern() + ")");
+    /**
+     * Matches uris with a custom scheme, like "market://details" or "mailto:user@example.com".
+     * [Patterns.WEB_URL] only knows a few schemes, for any other it matches just the domain inside the uri (if there is one).
+     */
+    String CUSTOM_SCHEME_RAW_PATTERN =
+            "(?<![a-zA-Z0-9+.\\-])" // don't start in the middle of a scheme
+                    + "(?!(?i:ftp|rtsp|[a-z0-9+.\\-]*https?)://)" // already handled by WEB_URL (even if glued to other text)
+                    + "(?:[a-zA-Z][a-zA-Z0-9+.\\-]*://|(?i:mailto):)" // scheme
+                    + "[^\\s<>\"]*[^\\s<>\".,;:!?')\\]\\}]"; // the rest, without punctuation of the surrounding text
+
+    Pattern EVERY_URL_PATTERN = Pattern.compile("(" + IP_LITERAL_URL_RAW_PATTERN + ")|(" + CUSTOM_SCHEME_RAW_PATTERN + ")|(" + Patterns.WEB_URL.pattern() + ")");
 
     /** Returns all the unique links found on a given text */
     static Set<String> getLinksFromText(CharSequence text) {
